@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="jumbotron bg-primary text-white rounded-3 p-5 mb-4">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold">
+            <i class="bi bi-lightning-charge-fill"></i> 充电桩预约系统
+        </h1>
+        <p class="col-md-8 fs-4">
+            全流程线上化闭环管理，满足充电桩预约日常运营全部需求
+        </p>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('charging_station.map_view') }}" class="btn btn-light btn-lg text-primary">
+                <i class="bi bi-map"></i> 查看充电桩地图
+            </a>
+            <a href="{{ url_for('charging_station.list') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-ev-station"></i> 充电桩列表
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-map-fill display-4 text-primary"></i>
+                <h5 class="card-title mt-3">充电桩地图</h5>
+                <p class="card-text text-muted">直观查看所有充电桩位置和状态</p>
+                <a href="{{ url_for('charging_station.map_view') }}" class="btn btn-outline-primary">
+                    查看地图
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-check-fill display-4 text-success"></i>
+                <h5 class="card-title mt-3">时段预约</h5>
+                <p class="card-text text-muted">选择合适时段预约充电服务</p>
+                <a href="{{ url_for('charging_station.list') }}" class="btn btn-outline-success">
+                    开始预约
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-receipt-fill display-4 text-warning"></i>
+                <h5 class="card-title mt-3">订单记录</h5>
+                <p class="card-text text-muted">查看所有预约和充电订单</p>
+                <a href="{{ url_for('order.my_orders') }}" class="btn btn-outline-warning">
+                    查看订单
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-bell-fill display-4 text-danger"></i>
+                <h5 class="card-title mt-3">异常提醒</h5>
+                <p class="card-text text-muted">及时接收系统通知和异常提醒</p>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-danger">
+                    查看通知
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-star-fill"></i> 系统功能介绍
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 充电桩地图</h6>
+                        <p class="text-muted small">基于地图可视化展示所有充电桩位置，支持实时查看充电桩状态。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 时段预约</h6>
+                        <p class="text-muted small">灵活选择预约时段，支持查看可用时段，避免充电高峰。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 在线支付</h6>
+                        <p class="text-muted small">支持账户余额支付、模拟在线支付，订单状态实时跟踪。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 扫码充电</h6>
+                        <p class="text-muted small">预约成功后生成二维码，扫码即可开始充电，全程电子化。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 超时占用费</h6>
+                        <p class="text-muted small">智能计算超时费用，鼓励用户按时结束充电，提高资源利用率。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 订单记录</h6>
+                        <p class="text-muted small">完整的订单历史记录，支持查看、筛选和导出订单数据。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 异常提醒</h6>
+                        <p class="text-muted small">实时推送系统通知和异常提醒，确保用户及时了解订单状态。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> 管理后台</h6>
+                        <p class="text-muted small">完善的管理后台功能，支持用户管理、充电桩管理、订单管理等。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-lightbulb-fill"></i> 快速开始
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered list-group-flush">
+                    <li class="list-group-item">查看充电桩地图或列表</li>
+                    <li class="list-group-item">选择合适的充电桩</li>
+                    <li class="list-group-item">选择预约时段</li>
+                    <li class="list-group-item">完成在线支付</li>
+                    <li class="list-group-item">扫码开始充电</li>
+                    <li class="list-group-item">按时结束充电</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-info-circle-fill"></i> 使用说明
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-2">
+                    <strong>测试账号：</strong>
+                </p>
+                <ul class="list-unstyled small text-muted">
+                    <li>管理员：admin / admin123</li>
+                </ul>
+                <hr>
+                <p class="text-muted small">
+                    <strong>注意：</strong>本系统为演示版本，支付功能为模拟实现。实际部署时请集成真实支付接口。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}订单详情 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('order.my_orders') }}">我的订单</a></li>
+            <li class="breadcrumb-item active" aria-current="page">订单详情</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-receipt"></i> 订单详情
+                </h4>
+                <span class="badge 
+                    {% if order.status == '待支付' %}bg-danger
+                    {% elif order.status == '已支付' %}bg-success
+                    {% elif order.status == '已完成' %}bg-info
+                    {% elif order.status == '已取消' %}bg-secondary
+                    {% elif order.status == '已退款' %}bg-warning
+                    {% endif %} fs-6">
+                    {{ order.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">订单信息</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-hash text-primary"></i> 订单编号</span>
+                                <span class="fw-bold">{{ order.order_no }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-calendar text-info"></i> 创建时间</span>
+                                <span>{{ order.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-credit-card text-warning"></i> 支付方式</span>
+                                <span>{{ order.payment_method or '未支付' }}</span>
+                            </li>
+                            {% if order.payment_time %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-clock-fill text-danger"></i> 支付时间</span>
+                                <span>{{ order.payment_time.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">充电桩信息</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-ev-station text-primary"></i> 充电桩名称</span>
+                                <span class="fw-bold">{{ station.name }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-geo-alt text-info"></i> 位置</span>
+                                <span>{{ station.location }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-lightning-charge text-warning"></i> 类型</span>
+                                <span>{{ station.type }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-speedometer2 text-danger"></i> 功率</span>
+                                <span>{{ station.power }} kW</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                {% if reservation %}
+                <div class="card bg-light mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0"><i class="bi bi-calendar-check"></i> 预约信息</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1">预约日期：<span class="fw-bold">{{ reservation.start_time.strftime('%Y-%m-%d') }}</span></p>
+                                <p class="mb-0">预约时长：<span class="fw-bold">{{ reservation.calculate_duration_hours()|int }}小时</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1">开始时间：<span class="fw-bold">{{ reservation.start_time.strftime('%H:%M') }}</span></p>
+                                <p class="mb-0">结束时间：<span class="fw-bold">{{ reservation.end_time.strftime('%H:%M') }}</span></p>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 mt-3">
+                            <a href="{{ url_for('reservation.detail', reservation_id=reservation.id) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-eye"></i> 查看预约详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="card bg-success bg-opacity-10 mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="bi bi-calculator"></i> 费用明细</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-6">充电费用</div>
+                            <div class="col-6 text-end">¥{{ "%.2f"|format(order.charging_fee) }}</div>
+                        </div>
+                        {% if order.overtime_fee > 0 %}
+                        <div class="row mb-2 text-danger">
+                            <div class="col-6"><i class="bi bi-exclamation-triangle"></i> 超时占用费</div>
+                            <div class="col-6 text-end">¥{{ "%.2f"|format(order.overtime_fee) }}</div>
+                        </div>
+                        {% endif %}
+                        <hr>
+                        <div class="row">
+                            <div class="col-6 h5">订单总额</div>
+                            <div class="col-6 text-end h5 text-success fw-bold">¥{{ "%.2f"|format(order.total_amount) }}</div>
+                        </div>
+                        {% if order.paid_amount > 0 %}
+                        <div class="row">
+                            <div class="col-6">已支付金额</div>
+                            <div class="col-6 text-end text-success">¥{{ "%.2f"|format(order.paid_amount) }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    {% if order.status == '待支付' %}
+                    <a href="{{ url_for('order.pay', order_id=order.id) }}" class="btn btn-success btn-lg">
+                        <i class="bi bi-credit-card"></i> 立即支付
+                    </a>
+                    {% endif %}
+                    
+                    {% if order.status == '已支付' and reservation and reservation.status == '已预约' %}
+                    <a href="{{ url_for('reservation.detail', reservation_id=reservation.id) }}" class="btn btn-info btn-lg">
+                        <i class="bi bi-qr-code-scan"></i> 扫码开始充电
+                    </a>
+                    {% endif %}
+                    
+                    {% if order.status in ['已支付', '已预约'] %}
+                    <form method="POST" action="{{ url_for('order.refund', order_id=order.id) }}">
+                        <button type="submit" class="btn btn-outline-danger w-100"
+                                onclick="return confirm('确定要申请退款吗？')">
+                            <i class="bi bi-arrow-return-left"></i> 申请退款
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle"></i> 订单状态说明
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li class="mb-2">
+                        <span class="badge bg-danger">待支付</span> - 订单已创建，等待支付
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-success">已支付</span> - 支付已完成
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-info">已完成</span> - 充电已完成
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-secondary">已取消</span> - 订单已取消
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-warning">已退款</span> - 已申请退款
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-question-circle"></i> 帮助信息
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><strong>Q:</strong> 如何支付？</li>
+                    <li class="mb-2 text-muted"><strong>A:</strong> 支持余额支付和模拟在线支付</li>
+                    <li class="mb-2"><strong>Q:</strong> 如何退款？</li>
+                    <li class="mb-2 text-muted"><strong>A:</strong> 在订单详情页点击"申请退款"按钮</li>
+                    <li class="mb-2"><strong>Q:</strong> 超时费用如何计算？</li>
+                    <li class="mb-2 text-muted"><strong>A:</strong> 超过预约结束时间后，按5元/小时计算</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
