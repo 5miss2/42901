@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}通知列表 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="bi bi-bell text-primary"></i> 通知列表</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('admin.create_notification') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> 发送通知
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if notifications %}
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>用户</th>
+                        <th>标题</th>
+                        <th>内容</th>
+                        <th>类型</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for notification in notifications %}
+                    <tr>
+                        <td>{{ notification.id }}</td>
+                        <td>{{ notification.user.username }}</td>
+                        <td>{{ notification.title }}</td>
+                        <td>
+                            <small class="text-muted" style="max-width: 200px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ notification.content }}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if notification.type == '系统通知' %}bg-primary
+                                {% elif notification.type == '预约通知' %}bg-warning
+                                {% elif notification.type == '支付通知' %}bg-success
+                                {% elif notification.type == '充电通知' %}bg-info
+                                {% elif notification.type == '异常提醒' %}bg-danger
+                                {% else %}bg-secondary
+                                {% endif %}">
+                                {{ notification.type }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if notification.is_read %}
+                            <span class="badge bg-secondary">已读</span>
+                            {% else %}
+                            <span class="badge bg-primary">未读</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card shadow">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-bell display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">暂无通知记录</h4>
+        <a href="{{ url_for('admin.create_notification') }}" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-circle"></i> 发送通知
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

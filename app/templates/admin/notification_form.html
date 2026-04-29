@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}发送通知 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">管理后台</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.notifications') }}">通知列表</a></li>
+            <li class="breadcrumb-item active" aria-current="page">发送通知</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-bell"></i> 发送通知
+                </h4>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="user_id" class="form-label">接收用户</label>
+                        <select class="form-select" id="user_id" name="user_id">
+                            <option value="">所有用户</option>
+                            {% for user in users %}
+                            <option value="{{ user.id }}">{{ user.username }} ({{ user.email }})</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">选择"所有用户"将向所有用户发送通知</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="type" class="form-label">通知类型</label>
+                        <select class="form-select" id="type" name="type">
+                            <option value="系统通知">系统通知</option>
+                            <option value="预约通知">预约通知</option>
+                            <option value="支付通知">支付通知</option>
+                            <option value="充电通知">充电通知</option>
+                            <option value="异常提醒">异常提醒</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="title" class="form-label">通知标题 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-card-heading"></i></span>
+                            <input type="text" class="form-control" id="title" name="title" required
+                                   placeholder="请输入通知标题">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="content" class="form-label">通知内容 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="content" name="content" rows="5" required
+                                  placeholder="请输入通知内容"></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>提示：</strong>选择"所有用户"将向系统中所有用户发送此通知，请谨慎操作。
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg"
+                                onclick="return confirm('确定要发送此通知吗？')">
+                            <i class="bi bi-send"></i> 发送通知
+                        </button>
+                        <a href="{{ url_for('admin.notifications') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回通知列表
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

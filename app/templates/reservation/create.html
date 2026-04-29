@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}预约充电桩 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('charging_station.list') }}">充电桩列表</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('charging_station.detail', station_id=station.id) }}">{{ station.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">预约</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-calendar-plus"></i> 预约充电桩 - {{ station.name }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="reservationForm">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">充电桩信息</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>充电桩名称</span>
+                                    <span class="fw-bold">{{ station.name }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>位置</span>
+                                    <span>{{ station.location }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>类型</span>
+                                    <span>{{ station.type }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>功率</span>
+                                    <span>{{ station.power }} kW</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">计费信息</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>充电价格</span>
+                                    <span class="fw-bold text-success">¥{{ station.price_per_hour }}/小时</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>最小预约时长</span>
+                                    <span>{{ min_hours }}小时</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>最大预约时长</span>
+                                    <span>{{ max_hours }}小时</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>超时占用费</span>
+                                    <span class="text-danger">¥5.0/小时</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h5 class="mb-3"><i class="bi bi-calendar3 text-primary"></i> 选择预约时间</h5>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="date" class="form-label">预约日期</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                                <input type="date" class="form-control" id="date" name="date" 
+                                       min="{{ min_date }}" max="{{ max_date }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="start_hour" class="form-label">开始时间</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-clock"></i></span>
+                                <select class="form-select" id="start_hour" name="start_hour" required>
+                                    <option value="">请选择开始时间</option>
+                                    {% for hour in range(24) %}
+                                    <option value="{{ hour }}">{{ "%02d:00"|format(hour) }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="duration" class="form-label">预约时长（小时）</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-hourglass"></i></span>
+                                <select class="form-select" id="duration" name="duration" required>
+                                    {% for hour in range(min_hours, max_hours + 1) %}
+                                    <option value="{{ hour }}">{{ hour }}小时</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">预计结束时间</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-clock-fill"></i></span>
+                                <input type="text" class="form-control" id="end_time_display" readonly 
+                                       placeholder="选择时间后显示">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-calculator text-primary"></i> 费用预览</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1">充电时长：<span id="preview_duration" class="fw-bold">0小时</span></p>
+                                    <p class="mb-0">单价：<span class="fw-bold text-success">¥{{ station.price_per_hour }}/小时</span></p>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <p class="mb-0 h4">预计费用：<span id="preview_total" class="fw-bold text-success">¥0.00</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 账户余额：
+                        <span class="fw-bold text-success">¥{{ "%.2f"|format(current_user.balance) }}</span>
+                        <a href="{{ url_for('auth.recharge') }}" class="alert-link ms-2">
+                            <i class="bi bi-plus-circle"></i> 充值
+                        </a>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="bi bi-check2-circle"></i> 确认预约
+                        </button>
+                        <a href="{{ url_for('charging_station.detail', station_id=station.id) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回充电桩详情
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-lightbulb"></i> 预约须知
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered list-group-flush small">
+                    <li class="list-group-item">预约时间不能早于当前时间</li>
+                    <li class="list-group-item">最小预约时长为{{ min_hours }}小时</li>
+                    <li class="list-group-item">最大预约时长为{{ max_hours }}小时</li>
+                    <li class="list-group-item">请在预约时间内到达充电桩</li>
+                    <li class="list-group-item">超时将收取额外占用费</li>
+                    <li class="list-group-item">预约后30分钟未开始将自动取消</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-circle"></i> 注意事项
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 请确保车辆兼容充电桩类型</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 请按时结束充电，避免超时</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 预约成功后请完成支付</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 如有问题请联系管理员</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('date');
+        const startHourSelect = document.getElementById('start_hour');
+        const durationSelect = document.getElementById('duration');
+        const endTimeDisplay = document.getElementById('end_time_display');
+        const previewDuration = document.getElementById('preview_duration');
+        const previewTotal = document.getElementById('preview_total');
+        
+        const pricePerHour = {{ station.price_per_hour }};
+        const today = new Date().toISOString().split('T')[0];
+        
+        dateInput.value = today;
+        
+        function updatePreview() {
+            const date = dateInput.value;
+            const startHour = parseInt(startHourSelect.value) || 0;
+            const duration = parseInt(durationSelect.value) || 0;
+            
+            if (date && startHourSelect.value && duration > 0) {
+                const startDate = new Date(date);
+                startDate.setHours(startHour, 0, 0, 0);
+                
+                const endDate = new Date(startDate.getTime() + duration * 60 * 60 * 1000);
+                endTimeDisplay.value = endDate.toLocaleString('zh-CN');
+                
+                previewDuration.textContent = duration + '小时';
+                
+                const total = duration * pricePerHour;
+                previewTotal.textContent = '¥' + total.toFixed(2);
+            } else {
+                endTimeDisplay.value = '';
+                previewDuration.textContent = '0小时';
+                previewTotal.textContent = '¥0.00';
+            }
+        }
+        
+        dateInput.addEventListener('change', updatePreview);
+        startHourSelect.addEventListener('change', updatePreview);
+        durationSelect.addEventListener('change', updatePreview);
+        
+        updatePreview();
+    });
+</script>
+{% endblock %}

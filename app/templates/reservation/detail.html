@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}预约详情 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('reservation.my_reservations') }}">我的预约</a></li>
+            <li class="breadcrumb-item active" aria-current="page">预约详情</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-calendar-check"></i> 预约详情
+                </h4>
+                <span class="badge 
+                    {% if reservation.status == '已预约' %}bg-warning
+                    {% elif reservation.status == '充电中' %}bg-info
+                    {% elif reservation.status == '已完成' %}bg-success
+                    {% elif reservation.status == '已取消' %}bg-secondary
+                    {% elif reservation.status == '待支付' %}bg-danger
+                    {% endif %} fs-6">
+                    {{ reservation.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">预约信息</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-hash text-primary"></i> 预约ID</span>
+                                <span class="fw-bold">#{{ reservation.id }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-calendar text-info"></i> 预约日期</span>
+                                <span class="fw-bold">{{ reservation.start_time.strftime('%Y-%m-%d') }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-clock text-warning"></i> 开始时间</span>
+                                <span class="fw-bold">{{ reservation.start_time.strftime('%H:%M') }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-clock-fill text-danger"></i> 结束时间</span>
+                                <span class="fw-bold">{{ reservation.end_time.strftime('%H:%M') }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-hourglass text-success"></i> 预约时长</span>
+                                <span class="fw-bold">{{ reservation.calculate_duration_hours()|int }}小时</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">充电桩信息</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-ev-station text-primary"></i> 充电桩名称</span>
+                                <span class="fw-bold">{{ station.name }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-geo-alt text-info"></i> 位置</span>
+                                <span>{{ station.location }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-lightning-charge text-warning"></i> 类型</span>
+                                <span>{{ station.type }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-speedometer2 text-danger"></i> 功率</span>
+                                <span>{{ station.power }} kW</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-currency-yen text-success"></i> 单价</span>
+                                <span class="text-success fw-bold">¥{{ station.price_per_hour }}/小时</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                {% if order %}
+                <div class="card bg-light mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0"><i class="bi bi-receipt"></i> 订单信息</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <p class="mb-1">订单编号</p>
+                                <p class="fw-bold">{{ order.order_no }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1">订单状态</p>
+                                <p class="fw-bold">
+                                    {% if order.status == '待支付' %}
+                                    <span class="text-danger">{{ order.status }}</span>
+                                    {% elif order.status == '已支付' %}
+                                    <span class="text-success">{{ order.status }}</span>
+                                    {% else %}
+                                    {{ order.status }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <p class="mb-1">订单金额</p>
+                                <p class="h4 fw-bold text-success">¥{{ "%.2f"|format(order.total_amount) }}</p>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 mt-3">
+                            <a href="{{ url_for('order.detail', order_id=order.id) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-eye"></i> 查看订单详情
+                            </a>
+                            {% if order.status == '待支付' %}
+                            <a href="{{ url_for('order.pay', order_id=order.id) }}" class="btn btn-success">
+                                <i class="bi bi-credit-card"></i> 立即支付
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2">
+                    {% if reservation.status == '已预约' %}
+                        {% if order and order.status == '已支付' %}
+                        <button type="button" class="btn btn-info btn-lg" id="scanBtn" 
+                                data-reservation-id="{{ reservation.id }}">
+                            <i class="bi bi-qr-code-scan"></i> 扫码开始充电
+                        </button>
+                        {% elif order and order.status == '待支付' %}
+                        <a href="{{ url_for('order.pay', order_id=order.id) }}" class="btn btn-success btn-lg">
+                            <i class="bi bi-credit-card"></i> 立即支付
+                        </a>
+                        {% endif %}
+                    {% elif reservation.status == '充电中' %}
+                    <form method="POST" action="{{ url_for('reservation.end_charging', reservation_id=reservation.id) }}">
+                        <button type="submit" class="btn btn-danger btn-lg" 
+                                onclick="return confirm('确定要结束充电吗？')">
+                            <i class="bi bi-stop-circle"></i> 结束充电
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if reservation.status in ['已预约', '待支付'] %}
+                    <form method="POST" action="{{ url_for('reservation.cancel', reservation_id=reservation.id) }}">
+                        <button type="submit" class="btn btn-outline-secondary"
+                                onclick="return confirm('确定要取消预约吗？')">
+                            <i class="bi bi-x-circle"></i> 取消预约
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        {% if reservation.qr_code %}
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-qr-code-scan"></i> 预约二维码
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ reservation.qr_code }}" alt="预约二维码" class="img-fluid rounded" style="max-width: 200px;">
+                <p class="text-muted small mt-2">扫码开始充电</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle"></i> 预约状态说明
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li class="mb-2">
+                        <span class="badge bg-warning">已预约</span> - 预约已创建，等待支付或开始
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-info">充电中</span> - 正在充电中
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-success">已完成</span> - 充电已完成
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-secondary">已取消</span> - 预约已取消
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-danger">待支付</span> - 等待支付
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-circle"></i> 注意事项
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 请按时到达充电桩</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 超时将收取额外费用</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 预约后30分钟内未开始将自动取消</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 如有问题请联系管理员</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const scanBtn = document.getElementById('scanBtn');
+        if (scanBtn) {
+            scanBtn.addEventListener('click', function() {
+                const reservationId = this.dataset.reservationId;
+                
+                if (confirm('确定要开始充电吗？')) {
+                    fetch(`/reservation/scan/${reservationId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('开始充电成功！');
+                            location.reload();
+                        } else {
+                            alert(data.message || '操作失败');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('操作失败，请稍后重试');
+                    });
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
