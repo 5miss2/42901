@@ -177,6 +177,8 @@ def create_station():
         power = request.form.get('power', '7.0')
         status = request.form.get('status', '可用')
         price_per_hour = request.form.get('price_per_hour', '2.0')
+        overtime_fee_per_hour = request.form.get('overtime_fee_per_hour', '5.0')
+        free_overtime_minutes = request.form.get('free_overtime_minutes', '15')
         description = request.form.get('description', '')
         
         errors, name, location, latitude, longitude = validate_station_data(
@@ -200,6 +202,20 @@ def create_station():
         except (ValueError, TypeError):
             errors.append('请输入有效的价格')
         
+        try:
+            overtime_fee_per_hour = float(overtime_fee_per_hour)
+            if overtime_fee_per_hour < 0:
+                errors.append('超时费率不能为负数')
+        except (ValueError, TypeError):
+            errors.append('请输入有效的超时费率')
+        
+        try:
+            free_overtime_minutes = int(free_overtime_minutes)
+            if free_overtime_minutes < 0:
+                errors.append('免费超时时间不能为负数')
+        except (ValueError, TypeError):
+            errors.append('请输入有效的免费超时时间')
+        
         if errors:
             for error in errors:
                 flash(error, 'danger')
@@ -215,6 +231,8 @@ def create_station():
                 power=power,
                 status=status,
                 price_per_hour=price_per_hour,
+                overtime_fee_per_hour=overtime_fee_per_hour,
+                free_overtime_minutes=free_overtime_minutes,
                 description=sanitize_input(description, max_length=500)
             )
             
@@ -231,7 +249,7 @@ def create_station():
             log_operation(
                 current_user.id,
                 'STATION_CREATE',
-                f'创建充电桩 #{station.id}: {name}'
+                f'创建充电桩 #{station.id}: {name}, 价格: ¥{price_per_hour}/小时, 超时费: ¥{overtime_fee_per_hour}/小时, 免费超时: {free_overtime_minutes}分钟'
             )
             
             flash('充电桩创建成功', 'success')
@@ -261,6 +279,8 @@ def edit_station(station_id):
         power = request.form.get('power', '7.0')
         status = request.form.get('status', '可用')
         price_per_hour = request.form.get('price_per_hour', '2.0')
+        overtime_fee_per_hour = request.form.get('overtime_fee_per_hour', '5.0')
+        free_overtime_minutes = request.form.get('free_overtime_minutes', '15')
         description = request.form.get('description', '')
         
         errors, name, location, latitude, longitude = validate_station_data(
@@ -287,6 +307,20 @@ def edit_station(station_id):
         except (ValueError, TypeError):
             errors.append('请输入有效的价格')
         
+        try:
+            overtime_fee_per_hour = float(overtime_fee_per_hour)
+            if overtime_fee_per_hour < 0:
+                errors.append('超时费率不能为负数')
+        except (ValueError, TypeError):
+            errors.append('请输入有效的超时费率')
+        
+        try:
+            free_overtime_minutes = int(free_overtime_minutes)
+            if free_overtime_minutes < 0:
+                errors.append('免费超时时间不能为负数')
+        except (ValueError, TypeError):
+            errors.append('请输入有效的免费超时时间')
+        
         if errors:
             for error in errors:
                 flash(error, 'danger')
@@ -301,6 +335,8 @@ def edit_station(station_id):
             station.power = power
             station.status = status
             station.price_per_hour = price_per_hour
+            station.overtime_fee_per_hour = overtime_fee_per_hour
+            station.free_overtime_minutes = free_overtime_minutes
             station.description = sanitize_input(description, max_length=500)
             
             db.session.commit()
@@ -308,7 +344,7 @@ def edit_station(station_id):
             log_operation(
                 current_user.id,
                 'STATION_UPDATE',
-                f'更新充电桩 #{station.id}: {name}'
+                f'更新充电桩 #{station.id}: {name}, 价格: ¥{price_per_hour}/小时, 超时费: ¥{overtime_fee_per_hour}/小时, 免费超时: {free_overtime_minutes}分钟'
             )
             
             flash('充电桩更新成功', 'success')

@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from flask_wtf.csrf import generate_csrf
 from app import db
-from app.models import User, get_current_utc_time
+from app.models import User, get_current_utc_time, FeeCalculationLog
 from app.utils import (
     validate_username, validate_email, validate_phone, validate_password,
     validate_amount, create_notification, log_operation,
@@ -10,6 +10,7 @@ from app.utils import (
 )
 from decimal import Decimal
 import logging
+import json
 
 logger = logging.getLogger(__name__)
 
@@ -245,6 +246,16 @@ def recharge():
         
         try:
             current_user.set_balance_decimal(new_balance)
+            
+            FeeCalculationLog.create_log(
+                user_id=current_user.id,
+                fee_type='recharge',
+                amount=amount,
+                before_balance=current_balance,
+                after_balance=new_balance,
+                description='账户充值'
+            )
+            
             db.session.commit()
             
             log_operation(
