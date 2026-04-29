@@ -1,7 +1,11 @@
 from flask import Blueprint, render_template, request, jsonify
 from flask_login import login_required
-from app.models import ChargingStation, Reservation
+from app.models import ChargingStation, Reservation, get_current_utc_time
+from app.utils import sanitize_input
 from datetime import datetime, timedelta
+import logging
+
+logger = logging.getLogger(__name__)
 
 charging_station = Blueprint('charging_station', __name__)
 
@@ -9,7 +13,7 @@ charging_station = Blueprint('charging_station', __name__)
 @charging_station.route('/')
 @login_required
 def list():
-    stations = ChargingStation.query.all()
+    stations = ChargingStation.query.order_by(ChargingStation.name).all()
     return render_template('charging_station/list.html', stations=stations)
 
 
@@ -38,7 +42,8 @@ def map_view():
 def detail(station_id):
     station = ChargingStation.query.get_or_404(station_id)
     
-    today = datetime.now().date()
+    now = get_current_utc_time()
+    today = now.date()
     tomorrow = today + timedelta(days=1)
     
     today_slots = station.get_available_slots(today)
@@ -57,28 +62,30 @@ def detail(station_id):
 @charging_station.route('/search', methods=['GET', 'POST'])
 @login_required
 def search():
-    stations = ChargingStation.query.all()
+    query = ChargingStation.query
     
     if request.method == 'POST':
         keyword = request.form.get('keyword', '').strip()
         status = request.form.get('status', '')
         type_filter = request.form.get('type', '')
         
-        query = ChargingStation.query
-        
         if keyword:
-            query = query.filter(
-                ChargingStation.name.contains(keyword) |
-                ChargingStation.location.contains(keyword)
-            )
+            keyword = sanitize_input(keyword, max_length=100)
+            if keyword:
+                query = query.filter(
+                    ChargingStation.name.contains(keyword) |
+                    ChargingStation.location.contains(keyword)
+                )
         
         if status:
-            query = query.filter_by(status=status)
+            if ChargingStation.is_valid_status(None, status):
+                query = query.filter_by(status=status)
         
         if type_filter:
-            query = query.filter_by(type=type_filter)
-        
-        stations = query.all()
+            if type_filter in ChargingStation.VALID_TYPES:
+                query = query.filter_by(type=type_filter)
+    
+    stations = query.order_by(ChargingStation.name).all()
     
     return render_template('charging_station/search.html', stations=stations)
 
@@ -89,13 +96,30 @@ def get_available_slots(station_id):
     station = ChargingStation.query.get_or_404(station_id)
     
     date_str = request.args.get('date')
+    now = get_current_utc_time()
+    
     if date_str:
         try:
             date = datetime.strptime(date_str, '%Y-%m-%d').date()
         except ValueError:
-            date = datetime.now().date()
+            date = now.date()
     else:
-        date = datetime.now().date()
+        date = now.date()
+    
+    min_date = now.date()
+    max_date = min_date + timedelta(days=7)
+    
+    if date < min_date:
+        return jsonify({
+            'success': False,
+            'message': '不能查询过去日期的时段'
+        })
+    
+    if date > max_date:
+        return jsonify({
+            'success': False,
+            'message': '最多只能查询未来7天的时段'
+        })
     
     slots = station.get_available_slots(date)
     
