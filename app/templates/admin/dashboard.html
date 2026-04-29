@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}管理后台 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="bi bi-speedometer2 text-primary"></i> 管理后台</h2>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-primary text-white shadow h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase small fw-bold">用户总数</div>
+                        <div class="h2 mb-0">{{ total_users }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people display-4"></i>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.users') }}" class="card-footer text-white small text-decoration-none">
+                查看详情 <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-success text-white shadow h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase small fw-bold">充电桩总数</div>
+                        <div class="h2 mb-0">{{ total_stations }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-ev-station display-4"></i>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.stations') }}" class="card-footer text-white small text-decoration-none">
+                查看详情 <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-warning text-dark shadow h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase small fw-bold">今日预约</div>
+                        <div class="h2 mb-0">{{ today_reservations }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calendar-check display-4"></i>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.reservations') }}" class="card-footer text-dark small text-decoration-none">
+                查看详情 <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-info text-white shadow h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase small fw-bold">总收入</div>
+                        <div class="h2 mb-0">¥{{ "%.2f"|format(total_revenue) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-currency-yen display-4"></i>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.orders') }}" class="card-footer text-white small text-decoration-none">
+                查看详情 <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-receipt"></i> 最近订单</h5>
+                <a href="{{ url_for('admin.orders') }}" class="btn btn-sm btn-outline-light">
+                    查看全部
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>订单编号</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><small>{{ order.order_no }}</small></td>
+                                <td class="text-success fw-bold">¥{{ "%.2f"|format(order.total_amount) }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if order.status == '待支付' %}bg-danger
+                                        {% elif order.status == '已支付' %}bg-success
+                                        {% elif order.status == '已完成' %}bg-info
+                                        {% elif order.status == '已取消' %}bg-secondary
+                                        {% endif %}">
+                                        {{ order.status }}
+                                    </span>
+                                </td>
+                                <td><small>{{ order.created_at.strftime('%m-%d %H:%M') }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无订单记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> 最近预约</h5>
+                <a href="{{ url_for('admin.reservations') }}" class="btn btn-sm btn-outline-light">
+                    查看全部
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_reservations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>预约ID</th>
+                                <th>充电桩</th>
+                                <th>状态</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in recent_reservations %}
+                            <tr>
+                                <td>#{{ reservation.id }}</td>
+                                <td><small>{{ reservation.station.name }}</small></td>
+                                <td>
+                                    <span class="badge 
+                                        {% if reservation.status == '已预约' %}bg-warning
+                                        {% elif reservation.status == '充电中' %}bg-info
+                                        {% elif reservation.status == '已完成' %}bg-success
+                                        {% elif reservation.status == '已取消' %}bg-secondary
+                                        {% endif %}">
+                                        {{ reservation.status }}
+                                    </span>
+                                </td>
+                                <td><small>{{ reservation.created_at.strftime('%m-%d %H:%M') }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无预约记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> 快捷操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('admin.create_station') }}" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-circle"></i> 添加充电桩
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-info text-white w-100">
+                            <i class="bi bi-people"></i> 用户管理
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('admin.create_notification') }}" class="btn btn-warning w-100">
+                            <i class="bi bi-bell"></i> 发送通知
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('admin.notifications') }}" class="btn btn-secondary w-100">
+                            <i class="bi bi-list"></i> 通知列表
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

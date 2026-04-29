@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}{{ station.name }} - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('charging_station.list') }}">充电桩列表</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ station.name }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-ev-station"></i> {{ station.name }}
+                </h4>
+                {% if station.status == '可用' %}
+                <span class="badge bg-success fs-6">{{ station.status }}</span>
+                {% else %}
+                <span class="badge bg-secondary fs-6">{{ station.status }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">基本信息</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-geo-alt text-primary"></i> 位置</span>
+                                <span class="fw-bold">{{ station.location }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-geo text-info"></i> 坐标</span>
+                                <span class="text-muted">{{ station.latitude }}, {{ station.longitude }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-lightning-charge text-warning"></i> 充电桩类型</span>
+                                <span class="fw-bold">{{ station.type }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-speedometer2 text-danger"></i> 充电功率</span>
+                                <span class="fw-bold">{{ station.power }} kW</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">计费信息</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-currency-yen text-success"></i> 充电价格</span>
+                                <span class="fw-bold text-success h4">¥{{ station.price_per_hour }}/小时</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-clock text-info"></i> 最小预约时长</span>
+                                <span class="fw-bold">1小时</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-clock-history text-warning"></i> 最大预约时长</span>
+                                <span class="fw-bold">24小时</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span><i class="bi bi-exclamation-triangle text-danger"></i> 超时占用费</span>
+                                <span class="fw-bold text-danger">¥5.0/小时</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                {% if station.description %}
+                <div class="mb-4">
+                    <h6 class="text-muted">充电桩描述</h6>
+                    <p class="card-text">{{ station.description }}</p>
+                </div>
+                {% endif %}
+                
+                {% if station.status == '可用' %}
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('reservation.create', station_id=station.id) }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-calendar-plus"></i> 立即预约
+                    </a>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> 该充电桩当前不可用，请选择其他充电桩。
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-calendar3"></i> 今日可用时段
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for slot in today_slots %}
+                    <div class="col-3 col-md-2 mb-2">
+                        <div class="slot-box text-center p-2 rounded 
+                                    {% if slot.available %}bg-success text-white{% else %}bg-secondary text-white{% endif %}"
+                             title="{{ slot.start.strftime('%H:%M') }} - {{ slot.end.strftime('%H:%M') }}">
+                            <small>{{ slot.start.strftime('%H:%M') }}</small>
+                            {% if slot.available %}
+                            <i class="bi bi-check-circle"></i>
+                            {% else %}
+                            <i class="bi bi-x-circle"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-3 d-flex gap-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success" style="width: 20px; height: 20px; border-radius: 4px;"></div>
+                        <span class="ms-2 small">可用</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-secondary" style="width: 20px; height: 20px; border-radius: 4px;"></div>
+                        <span class="ms-2 small">已预约</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        {% if station.qr_code %}
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-qr-code-scan"></i> 充电桩二维码
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ station.qr_code }}" alt="充电桩二维码" class="img-fluid rounded" style="max-width: 200px;">
+                <p class="text-muted small mt-2">扫码查看充电桩信息</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-lightbulb"></i> 使用说明
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered list-group-flush">
+                    <li class="list-group-item">点击"立即预约"按钮</li>
+                    <li class="list-group-item">选择预约日期和时段</li>
+                    <li class="list-group-item">确认预约信息并支付</li>
+                    <li class="list-group-item">在预约时间内到达充电桩</li>
+                    <li class="list-group-item">使用预约二维码开始充电</li>
+                    <li class="list-group-item">按时结束充电</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-circle"></i> 注意事项
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 请按时到达充电桩</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 超时将收取额外费用</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 预约后30分钟内未开始将自动取消</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 如有问题请联系管理员</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .slot-box {
+        font-size: 12px;
+        transition: all 0.2s;
+    }
+    .slot-box:hover {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}

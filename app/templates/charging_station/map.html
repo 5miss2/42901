@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}充电桩地图 - 充电桩预约系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    #map {
+        height: 500px;
+        width: 100%;
+        background-color: #e9ecef;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .map-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+                          linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+                          linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+                          linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+        background-size: 20px 20px;
+        background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    
+    .station-marker {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        cursor: pointer;
+        z-index: 10;
+    }
+    
+    .station-marker .marker-icon {
+        width: 40px;
+        height: 40px;
+        background: #0d6efd;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        border: 3px solid white;
+    }
+    
+    .station-marker.unavailable .marker-icon {
+        background: #6c757d;
+    }
+    
+    .station-marker .marker-popup {
+        position: absolute;
+        bottom: 50px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 20px rgba(0,0,0,0.15);
+        min-width: 250px;
+        display: none;
+        z-index: 20;
+    }
+    
+    .station-marker:hover .marker-popup {
+        display: block;
+    }
+    
+    .station-marker .marker-popup::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid white;
+    }
+    
+    .map-legend {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        z-index: 5;
+    }
+    
+    .map-legend .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 5px;
+    }
+    
+    .map-legend .legend-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .map-legend .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+    }
+    
+    .map-info {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        z-index: 5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="bi bi-map text-primary"></i> 充电桩地图</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('charging_station.list') }}" class="btn btn-outline-primary">
+                <i class="bi bi-list"></i> 列表视图
+            </a>
+            <a href="{{ url_for('charging_station.search') }}" class="btn btn-outline-success">
+                <i class="bi bi-search"></i> 高级搜索
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body p-0">
+        <div id="map">
+            <div class="map-container">
+                <div class="map-info">
+                    <h6 class="mb-2"><i class="bi bi-info-circle"></i> 地图说明</h6>
+                    <p class="mb-0 small text-muted">点击充电桩图标查看详情<br>悬停可查看快速信息</p>
+                </div>
+                
+                {% for station in stations %}
+                <div class="station-marker {% if station.status != '可用' %}unavailable{% endif %}"
+                     style="left: {{ 10 + (station.longitude + 180) / 360 * 80 }}%; top: {{ 10 + (90 - station.latitude) / 180 * 80 }}%;"
+                     data-station-id="{{ station.id }}">
+                    <div class="marker-icon">
+                        <i class="bi bi-ev-station"></i>
+                    </div>
+                    <div class="marker-popup">
+                        <h6 class="mb-2">{{ station.name }}</h6>
+                        <p class="text-muted small mb-1"><i class="bi bi-geo-alt"></i> {{ station.location }}</p>
+                        <p class="small mb-1">
+                            <span class="badge {% if station.status == '可用' %}bg-success{% else %}bg-secondary{% endif %}">{{ station.status }}</span>
+                            <span class="text-muted">|</span>
+                            <span class="text-success fw-bold">¥{{ station.price_per_hour }}/小时</span>
+                        </p>
+                        <p class="small mb-2 text-muted">
+                            <i class="bi bi-lightning-charge"></i> {{ station.power }} kW | {{ station.type }}
+                        </p>
+                        <div class="d-grid">
+                            <a href="{{ url_for('charging_station.detail', station_id=station.id) }}" class="btn btn-sm btn-primary">
+                                查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div class="map-legend">
+                    <h6 class="mb-2">图例</h6>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #0d6efd;"></div>
+                        <span class="small">可用充电桩</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #6c757d;"></div>
+                        <span class="small">不可用充电桩</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-ev-station"></i> 充电桩统计
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h3 class="text-primary">{{ stations|length }}</h3>
+                            <p class="text-muted mb-0">充电桩总数</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h3 class="text-success">{{ stations|selectattr('status', 'equalto', '可用')|list|length }}</h3>
+                            <p class="text-muted mb-0">可用充电桩</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h3 class="text-secondary">{{ stations|selectattr('status', 'equalto', '不可用')|list|length }}</h3>
+                            <p class="text-muted mb-0">不可用充电桩</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

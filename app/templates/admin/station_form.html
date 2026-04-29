@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}{% if station %}编辑充电桩{% else %}添加充电桩{% endif %} - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">管理后台</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.stations') }}">充电桩管理</a></li>
+            <li class="breadcrumb-item active" aria-current="page">
+                {% if station %}编辑充电桩{% else %}添加充电桩{% endif %}
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi {% if station %}bi-pencil{% else %}bi-plus-circle{% endif %}"></i> 
+                    {% if station %}编辑充电桩{% else %}添加充电桩{% endif %}
+                </h4>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">充电桩名称 <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-ev-station"></i></span>
+                                <input type="text" class="form-control" id="name" name="name" required
+                                       value="{{ station.name if station else '' }}" placeholder="请输入充电桩名称">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="status" class="form-label">状态</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="可用" {% if station and station.status == '可用' %}selected{% endif %}>可用</option>
+                                <option value="不可用" {% if station and station.status == '不可用' %}selected{% endif %}>不可用</option>
+                                <option value="维护中" {% if station and station.status == '维护中' %}selected{% endif %}>维护中</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="location" class="form-label">位置 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                            <input type="text" class="form-control" id="location" name="location" required
+                                   value="{{ station.location if station else '' }}" placeholder="请输入详细位置">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="latitude" class="form-label">纬度 <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo"></i></span>
+                                <input type="number" class="form-control" id="latitude" name="latitude" step="0.000001" required
+                                       value="{{ station.latitude if station else '39.9042' }}" placeholder="例如：39.9042">
+                            </div>
+                            <div class="form-text">北京：39.9042，上海：31.2304</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="longitude" class="form-label">经度 <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-fill"></i></span>
+                                <input type="number" class="form-control" id="longitude" name="longitude" step="0.000001" required
+                                       value="{{ station.longitude if station else '116.4074' }}" placeholder="例如：116.4074">
+                            </div>
+                            <div class="form-text">北京：116.4074，上海：121.4737</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="type" class="form-label">充电桩类型</label>
+                            <select class="form-select" id="type" name="type">
+                                <option value="交流桩" {% if station and station.type == '交流桩' %}selected{% endif %}>交流桩</option>
+                                <option value="直流桩" {% if station and station.type == '直流桩' %}selected{% endif %}>直流桩</option>
+                                <option value="交直流一体" {% if station and station.type == '交直流一体' %}selected{% endif %}>交直流一体</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="power" class="form-label">充电功率 (kW)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="power" name="power" step="0.1" min="0"
+                                       value="{{ station.power if station else '7.0' }}">
+                                <span class="input-group-text">kW</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="price_per_hour" class="form-label">充电价格 (元/小时)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" class="form-control" id="price_per_hour" name="price_per_hour" step="0.01" min="0"
+                                       value="{{ station.price_per_hour if station else '2.0' }}">
+                                <span class="input-group-text">/小时</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="overtime_fee_per_hour" class="form-label">超时费率 (元/小时)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" class="form-control" id="overtime_fee_per_hour" name="overtime_fee_per_hour" step="0.01" min="0"
+                                       value="{{ station.overtime_fee_per_hour if station else '5.0' }}">
+                                <span class="input-group-text">/小时</span>
+                            </div>
+                            <div class="form-text">超时占用费率，默认5元/小时</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="free_overtime_minutes" class="form-label">免费超时时间 (分钟)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="free_overtime_minutes" name="free_overtime_minutes" step="1" min="0"
+                                       value="{{ station.free_overtime_minutes if station else '15' }}">
+                                <span class="input-group-text">分钟</span>
+                            </div>
+                            <div class="form-text">结束充电时的免费宽限期，默认15分钟</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-info p-2 mb-0" style="font-size: 0.875rem;">
+                                <i class="bi bi-info-circle"></i> 
+                                <strong>费用计算说明：</strong><br>
+                                超过预约结束时间后，先扣除免费宽限期，然后按每30分钟为一个计费单位，向上取整计算超时费。
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="description" class="form-label">描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="请输入充电桩描述信息">{{ station.description if station else '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check2-circle"></i> 
+                            {% if station %}保存修改{% else %}创建充电桩{% endif %}
+                        </button>
+                        <a href="{{ url_for('admin.stations') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回列表
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
