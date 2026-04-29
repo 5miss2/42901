@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}支付订单 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-credit-card"></i> 订单支付
+                </h4>
+            </div>
+            <div class="card-body p-5">
+                <div class="text-center mb-5">
+                    <h5 class="text-muted mb-3">订单编号</h5>
+                    <h3 class="fw-bold text-primary">{{ order.order_no }}</h3>
+                </div>
+                
+                <div class="card bg-light mb-5">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">支付金额</h6>
+                                <h2 class="text-success fw-bold">¥{{ "%.2f"|format(order.total_amount) }}</h2>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <h6 class="text-muted">账户余额</h6>
+                                <h3 class="fw-bold {% if current_user.balance >= order.total_amount %}text-success{% else %}text-danger{% endif %}">
+                                    ¥{{ "%.2f"|format(current_user.balance) }}
+                                </h3>
+                                {% if current_user.balance < order.total_amount %}
+                                <small class="text-danger">余额不足，请先充值</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5 class="mb-4"><i class="bi bi-wallet2 text-primary"></i> 选择支付方式</h5>
+                
+                <form method="POST" id="paymentForm">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="card payment-card p-3 cursor-pointer {% if current_user.balance >= order.total_amount %}bg-light{% else %}bg-secondary bg-opacity-10{% endif %}">
+                                <input type="radio" name="payment_method" value="余额支付" class="form-check-input d-none"
+                                       {% if current_user.balance >= order.total_amount %}checked{% else %}disabled{% endif %}>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-wallet2 display-5 text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">余额支付</h6>
+                                        <small class="text-muted">可用余额：¥{{ "%.2f"|format(current_user.balance) }}</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="card payment-card p-3 cursor-pointer bg-light">
+                                <input type="radio" name="payment_method" value="模拟支付" class="form-check-input d-none" checked>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-credit-card display-5 text-success me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">模拟支付</h6>
+                                        <small class="text-muted">模拟在线支付（演示环境）</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>提示：</strong>当前为演示环境，支付功能为模拟实现。实际部署时请集成真实支付接口。
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                            <i class="bi bi-credit-card-fill"></i> 确认支付 ¥{{ "%.2f"|format(order.total_amount) }}
+                        </button>
+                        <a href="{{ url_for('order.detail', order_id=order.id) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回订单详情
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-card {
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+    }
+    
+    .payment-card:hover {
+        border-color: #0d6efd;
+        transform: translateY(-2px);
+    }
+    
+    .payment-card:has(input:checked) {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.05) !important;
+    }
+    
+    .payment-card:has(input:disabled) {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const paymentCards = document.querySelectorAll('.payment-card');
+        
+        paymentCards.forEach(card => {
+            const radio = card.querySelector('input[type="radio"]');
+            
+            if (!radio.disabled) {
+                card.addEventListener('click', function() {
+                    paymentCards.forEach(c => c.classList.remove('border-primary'));
+                    this.classList.add('border-primary');
+                    
+                    if (radio) {
+                        radio.checked = true;
+                    }
+                });
+            }
+        });
+        
+        // 选中第一个可用的支付方式
+        const firstAvailable = document.querySelector('.payment-card:not(:has(input:disabled))');
+        if (firstAvailable) {
+            firstAvailable.click();
+        }
+    });
+</script>
+{% endblock %}

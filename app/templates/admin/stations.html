@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}充电桩管理 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="bi bi-ev-station text-primary"></i> 充电桩管理</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('admin.create_station') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> 添加充电桩
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('admin.stations') }}" 
+               class="btn {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                全部
+            </a>
+            <a href="{{ url_for('admin.stations', status='可用') }}" 
+               class="btn {% if current_status == '可用' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                可用
+            </a>
+            <a href="{{ url_for('admin.stations', status='不可用') }}" 
+               class="btn {% if current_status == '不可用' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                不可用
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if stations %}
+<div class="row g-4">
+    {% for station in stations %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-ev-station text-primary"></i> {{ station.name }}
+                </h5>
+                {% if station.status == '可用' %}
+                <span class="badge bg-success">{{ station.status }}</span>
+                {% else %}
+                <span class="badge bg-secondary">{{ station.status }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-2">
+                    <i class="bi bi-geo-alt"></i> {{ station.location }}
+                </p>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">类型</small>
+                        <p class="mb-0 fw-bold">{{ station.type }}</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">功率</small>
+                        <p class="mb-0 fw-bold">{{ station.power }} kW</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">价格</small>
+                        <p class="mb-0 fw-bold text-success">¥{{ station.price_per_hour }}/小时</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">坐标</small>
+                        <p class="mb-0 text-muted small">{{ station.latitude|round(4) }}, {{ station.longitude|round(4) }}</p>
+                    </div>
+                </div>
+                {% if station.description %}
+                <p class="text-muted small mb-3">{{ station.description }}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="btn-group w-100" role="group">
+                    <a href="{{ url_for('admin.edit_station', station_id=station.id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil"></i> 编辑
+                    </a>
+                    <a href="{{ url_for('charging_station.detail', station_id=station.id) }}" class="btn btn-outline-info">
+                        <i class="bi bi-eye"></i> 查看
+                    </a>
+                    <form method="POST" action="{{ url_for('admin.delete_station', station_id=station.id) }}" 
+                          onsubmit="return confirm('确定要删除这个充电桩吗？')">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-trash"></i> 删除
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card shadow">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-ev-station display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">暂无充电桩数据</h4>
+        <p class="text-muted">点击上方按钮添加充电桩</p>
+        <a href="{{ url_for('admin.create_station') }}" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-circle"></i> 添加充电桩
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

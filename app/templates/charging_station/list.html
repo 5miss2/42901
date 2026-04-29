@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}充电桩列表 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="bi bi-ev-station text-primary"></i> 充电桩列表</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('charging_station.map_view') }}" class="btn btn-outline-primary">
+                <i class="bi bi-map"></i> 地图视图
+            </a>
+            <a href="{{ url_for('charging_station.search') }}" class="btn btn-outline-success">
+                <i class="bi bi-search"></i> 高级搜索
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if stations %}
+<div class="row g-4">
+    {% for station in stations %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-ev-station"></i> {{ station.name }}
+                </h5>
+                {% if station.status == '可用' %}
+                <span class="badge bg-success">{{ station.status }}</span>
+                {% else %}
+                <span class="badge bg-secondary">{{ station.status }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-2">
+                    <i class="bi bi-geo-alt"></i> {{ station.location }}
+                </p>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">充电桩类型</small>
+                        <p class="mb-0 fw-bold">{{ station.type }}</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">充电功率</small>
+                        <p class="mb-0 fw-bold">{{ station.power }} kW</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">充电价格</small>
+                        <p class="mb-0 fw-bold text-success">¥{{ station.price_per_hour }}/小时</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">充电桩ID</small>
+                        <p class="mb-0 fw-bold text-muted">#{{ station.id }}</p>
+                    </div>
+                </div>
+                {% if station.description %}
+                <p class="text-muted small mb-3">{{ station.description }}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-grid gap-2">
+                    {% if station.status == '可用' %}
+                    <a href="{{ url_for('charging_station.detail', station_id=station.id) }}" class="btn btn-primary">
+                        <i class="bi bi-calendar-plus"></i> 查看详情并预约
+                    </a>
+                    {% else %}
+                    <button class="btn btn-secondary" disabled>
+                        <i class="bi bi-ban"></i> 暂不可用
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card shadow">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-ev-station display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">暂无充电桩数据</h4>
+        <p class="text-muted">请联系管理员添加充电桩</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

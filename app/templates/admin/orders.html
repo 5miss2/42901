@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}订单管理 - 充电桩预约系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="bi bi-receipt text-primary"></i> 订单管理</h2>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('admin.orders') }}" 
+               class="btn {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                全部
+            </a>
+            <a href="{{ url_for('admin.orders', status='待支付') }}" 
+               class="btn {% if current_status == '待支付' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                待支付
+            </a>
+            <a href="{{ url_for('admin.orders', status='已支付') }}" 
+               class="btn {% if current_status == '已支付' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                已支付
+            </a>
+            <a href="{{ url_for('admin.orders', status='已完成') }}" 
+               class="btn {% if current_status == '已完成' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                已完成
+            </a>
+            <a href="{{ url_for('admin.orders', status='已取消') }}" 
+               class="btn {% if current_status == '已取消' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                已取消
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if orders %}
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>订单编号</th>
+                        <th>用户</th>
+                        <th>充电桩</th>
+                        <th>充电费用</th>
+                        <th>超时费用</th>
+                        <th>订单总额</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><small>{{ order.order_no }}</small></td>
+                        <td>{{ order.user.username }}</td>
+                        <td>{{ order.station.name }}</td>
+                        <td>¥{{ "%.2f"|format(order.charging_fee) }}</td>
+                        <td class="{% if order.overtime_fee > 0 %}text-danger{% endif %}">
+                            ¥{{ "%.2f"|format(order.overtime_fee) }}
+                        </td>
+                        <td class="text-success fw-bold">¥{{ "%.2f"|format(order.total_amount) }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if order.status == '待支付' %}bg-danger
+                                {% elif order.status == '已支付' %}bg-success
+                                {% elif order.status == '已完成' %}bg-info
+                                {% elif order.status == '已取消' %}bg-secondary
+                                {% elif order.status == '已退款' %}bg-warning
+                                {% endif %}">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                        <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('order.detail', order_id=order.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> 详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card shadow">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-receipt display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">暂无订单记录</h4>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
